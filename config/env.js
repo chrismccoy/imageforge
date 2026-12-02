@@ -11,6 +11,7 @@ require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true
 const { toTrimmedString } = require("../utils/domain/coerce");
 const { parseKey } = require("../utils/security/encKey");
 const { TOGGLES } = require("./toggles");
+const { parseAllowedIps } = require("../utils/http/ipRange");
 
 // Placeholder secret shipped for local development. Refused in production.
 const DEFAULT_SESSION_SECRET = "image-forge-dev-secret";
@@ -45,15 +46,21 @@ function proxyTrust(raw) {
 
 const PROXY_TRUST = proxyTrust(process.env.TRUST_PROXY);
 
+const ADMIN_ALLOWED_IPS = parseAllowedIps(process.env.ADMIN_ALLOWED_IPS);
+
+if (ADMIN_ALLOWED_IPS.length && !PROXY_TRUST) {
+  throw new Error(
+    "Invalid configuration: ADMIN_ALLOWED_IPS needs TRUST_PROXY set as well, or every request looks" +
+      " like it came from the proxy. Use TRUST_PROXY=1 behind one reverse proxy."
+  );
+}
+
 const env = {
   PORT: Number(process.env.PORT) || 3000,
   SESSION_SECRET: process.env.SESSION_SECRET || DEFAULT_SESSION_SECRET,
   ADMIN_USERNAME: process.env.ADMIN_USERNAME || "admin",
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
-  ALLOWED_IPS: String(process.env.ALLOWED_IPS || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
+  ADMIN_ALLOWED_IPS,
   TRUST_PROXY: Boolean(PROXY_TRUST),
   IS_PRODUCTION: process.env.NODE_ENV === "production",
   OPENAI_API_KEY: toTrimmedString(process.env.OPENAI_API_KEY),

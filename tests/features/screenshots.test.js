@@ -7,8 +7,8 @@
 process.env.NODE_ENV = "test";
 process.env.ADMIN_USERNAME = "admin";
 process.env.ADMIN_PASSWORD = "test-pass";
-process.env.ALLOWED_IPS = "203.0.113.9";
-process.env.TRUST_PROXY = "";
+process.env.ADMIN_ALLOWED_IPS = "203.0.113.9";
+process.env.TRUST_PROXY = "true";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

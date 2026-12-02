@@ -12,7 +12,7 @@ process.env.PUBLIC_GALLERY = "";
 process.env.ADMIN_USERNAME = "admin";
 process.env.ADMIN_PASSWORD = "test-pass";
 
-process.env.ALLOWED_IPS = "";
+process.env.ADMIN_ALLOWED_IPS = "";
 process.env.TRUST_PROXY = "";
 
 const test = require("node:test");

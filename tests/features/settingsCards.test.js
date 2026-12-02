@@ -7,7 +7,7 @@
 process.env.NODE_ENV = "test";
 process.env.ADMIN_USERNAME = "admin";
 process.env.ADMIN_PASSWORD = "test-pass";
-process.env.ALLOWED_IPS = "10.0.0.1,10.0.0.2";
+process.env.ADMIN_ALLOWED_IPS = "10.0.0.1,10.0.0.2";
 process.env.TRUST_PROXY = "true";
 
 const test = require("node:test");

@@ -9,7 +9,7 @@ process.env.PUBLIC_SHARE = "";
 process.env.PUBLIC_GALLERY = "";
 
 process.env.TRUST_PROXY = "true";
-process.env.ALLOWED_IPS = "10.0.0.1";
+process.env.ADMIN_ALLOWED_IPS = "10.0.0.1";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

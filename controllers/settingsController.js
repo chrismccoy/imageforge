@@ -86,7 +86,7 @@ module.exports = (deps) => {
         pricesUpdatedAt: ModelPrice.updatedAt(),
         access: {
           user: envValues.ADMIN_USERNAME,
-          allowList: envValues.ALLOWED_IPS.length,
+          allowList: envValues.ADMIN_ALLOWED_IPS.length,
           trustProxy: envValues.TRUST_PROXY,
         },
         error: null,

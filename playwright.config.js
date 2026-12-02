@@ -47,7 +47,7 @@ const appEnv = {
   OPENAI_BASE_URL: `${stubURL}/v1`,
   OPENAI_MODEL: "2.6-sunburst",
 
-  ALLOWED_IPS: "",
+  ADMIN_ALLOWED_IPS: "",
   TRUST_PROXY: "false",
   PUBLIC_SHARE: "true",
   PUBLIC_GALLERY: "true",

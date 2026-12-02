@@ -6,7 +6,7 @@
 
 process.env.NODE_ENV = "test";
 process.env.ADMIN_PASSWORD = "test-pass";
-process.env.ALLOWED_IPS = "10.0.0.1";
+process.env.ADMIN_ALLOWED_IPS = "10.0.0.1";
 process.env.TRUST_PROXY = "true";
 process.env.PUBLIC_SHARE = "";
 process.env.PUBLIC_GALLERY = "";

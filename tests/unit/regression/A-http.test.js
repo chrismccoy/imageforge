@@ -6,7 +6,7 @@
 
 process.env.NODE_ENV = "test";
 process.env.ADMIN_PASSWORD = "test-pass";
-process.env.ALLOWED_IPS = "";
+process.env.ADMIN_ALLOWED_IPS = "";
 process.env.TRUST_PROXY = "";
 process.env.PUBLIC_SHARE = "";
 process.env.PUBLIC_GALLERY = "";
@@ -124,6 +124,9 @@ test("allow-list entries match regardless of case and IPv6 spelling", () => {
   const passes = (ip) => {
     let ok = false;
     const res = {
+      set() {
+        return this;
+      },
       status() {
         return this;
       },

@@ -136,7 +136,7 @@ This is a private web dashboard for generating images from prompts with OpenAI's
 1. Install the dependencies with `npm install`.
 2. Copy `.env.example` to `.env`.
 3. In `.env`, set `SESSION_SECRET`, `ADMIN_PASSWORD` and `SETTINGS_ENC_KEY`. Generate each secret with `openssl rand -hex 32`.
-4. Add other machines to `ALLOWED_IPS`. Left blank, only this machine can reach the app.
+4. Add other machines to `ADMIN_ALLOWED_IPS` as addresses or CIDR ranges, and set `TRUST_PROXY`. Left blank, only this machine can reach the app.
 5. Start the app with `npm start` and open `http://localhost:3000` (or the `PORT` you set).
 6. Sign in and save your OpenAI API key on the Settings page, or set `OPENAI_API_KEY` in `.env`.
 

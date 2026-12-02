@@ -39,7 +39,7 @@ test("normalizeSize forces unknown sizes to the fallback", () => {
 
 test("env block exposes typed values", () => {
   assert.equal(typeof env.PORT, "number");
-  assert.ok(Array.isArray(env.ALLOWED_IPS));
+  assert.ok(Array.isArray(env.ADMIN_ALLOWED_IPS));
   assert.equal(typeof env.TRUST_PROXY, "boolean");
 });
 
