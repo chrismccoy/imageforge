@@ -1,125 +1,130 @@
 # Changelog
 
+# Updates - December 2, 2026
+
+## 🔒 Security
+- **IP allow list takes ranges**: `ADMIN_ALLOWED_IPS` accepts single addresses and CIDR ranges, IPv4 or IPv6. A malformed entry now stops the app at startup instead of silently matching nobody.
+- **Proxy setting enforced**: Setting the allow list without `TRUST_PROXY` stops the app at startup. Without it, every visitor behind a proxy looks like the proxy.
+- **Refusals hidden from search**: The "Access denied" response now tells search engines not to index it and browsers not to cache it.
+
+## ⚠️ Breaking Changes
+- `ALLOWED_IPS` is renamed to `ADMIN_ALLOWED_IPS`, matching the other apps. Rename it in `.env`: the old name is ignored, so only localhost could reach the app.
+- An allow list set without `TRUST_PROXY` now stops the app from starting. Set `TRUST_PROXY` when you set the list.
+
 # Updates - November 17, 2026
 
-## 🔧 Improvements
-- **Startup checks your database**: If your database is missing a column this version needs, the app refuses to start and lists the exact SQL to run. Before, it started anyway and saving images failed.
+## ⚠️ Breaking Changes
+- If the database is missing a column this version needs, the app now refuses to start and prints the exact SQL to run. Before, it started anyway and saving images failed. Run the printed SQL, then start the app again.
 
 # Updates - November 13, 2026
 
 ## ✨ New Features
-- **Remove your stored OpenAI key**: Settings has a "Remove the stored key" option. ImageForge then uses `OPENAI_API_KEY` from the environment again, if one is set.
+- **Remove your stored OpenAI key**: Settings has a "Remove the stored key" option. The app then falls back to `OPENAI_API_KEY` from the environment.
 
 ## 🔧 Improvements
-- **Flexible proxy setup**: `TRUST_PROXY` now accepts a number of proxy hops or a list of proxy addresses, as well as `true`.
-- **Better proxy warnings**: Setup problems are now checked on every request, not only the first. A new warning appears when proxy headers arrive while `TRUST_PROXY` is off, because then everyone looks like localhost.
-- **Public images get their own rate limit**: Images and downloads on shared pages are limited separately, at 10× the share-page limit. Galleries with many images no longer use up the page limit.
-- **Clearer OpenAI errors**: When OpenAI is rate-limiting you get a "try again" response (503). Other OpenAI failures return 502 instead of looking like your mistake.
-- **Cleaner shutdown**: Stopping the server closes idle connections. If it hangs, it exits after 10 seconds.
-- **Gallery setting no longer blocks startup**: Setting `PUBLIC_GALLERY` without `PUBLIC_SHARE` now logs a warning and the app still starts.
-- **JSON errors for API calls**: Background requests now get errors as JSON, not an HTML page.
+- **Flexible proxy setup**: `TRUST_PROXY` accepts a number of proxy hops or a list of proxy addresses, as well as `true`.
+- **Better proxy warnings**: Proxy setup is checked on every request. A new warning shows when proxy headers arrive while `TRUST_PROXY` is off, because then every visitor looks like localhost.
+- **Shared images get their own rate limit**: Images and downloads on shared pages have a separate limit, 10× the share-page limit, so big galleries no longer use up the page limit.
+- **Clearer OpenAI errors**: When OpenAI is limiting requests you get a "try again" error. Other OpenAI failures no longer look like your mistake.
+- **Correct share links behind a proxy**: Share links use the forwarded host name when it comes from a trusted proxy.
+- **Cleaner shutdown**: Stopping the server closes idle connections, and it exits after 10 seconds if it hangs.
+- **JSON errors for background requests**: Requests made by the page get errors as JSON, not an HTML page.
+- …and 1 smaller change: setting `PUBLIC_GALLERY` without `PUBLIC_SHARE` now logs a warning instead of blocking startup.
 
 ## 🔒 Security
-- **Forged IP addresses blocked**: `TRUST_PROXY=true` used to trust every proxy hop. A visitor could fake `X-Forwarded-For` to get past the IP allow list or reset rate limits. Now only the proxy hops you configure are trusted.
-- **CSRF check on all file-upload forms**: Before, every multipart form skipped the token check. Now only the five upload endpoints skip it, and they check the token after reading the upload. Any other multipart post without a token is rejected.
-- **No internal error details**: Unexpected errors now show a generic message instead of the raw error text.
-- **Download and archive limits**: Images fetched from OpenAI are capped at 64 MB and 60 seconds. Backup archives are capped at 100,000 entries and 64 GB, and free disk space is checked before unpacking.
-- **Backups no longer hold login sessions**: The database copy is securely wiped and compacted, so no trace of the API key or sessions is left in it. Restoring a backup logs you out.
-- **Stricter input handling**: IDs must be plain whole numbers. "false", "0", "off" and "no" now really mean off. A truncated encryption tag on the stored API key is rejected.
-- **IPv6 allow list matching**: Allow list entries now match an IPv6 address however it is written.
-- **Trusted share-link host**: Share links use a forwarded host name only when it comes from a trusted proxy.
-- **Bad file names refused**: Empty, `.` and `..` file names are refused.
+- **Forged IP addresses blocked**: `TRUST_PROXY=true` used to trust every proxy hop, so a visitor could fake `X-Forwarded-For` to get past the IP allow list or reset rate limits. Now only the hops you configure are trusted.
+- **CSRF check on upload forms**: Before, every multipart form skipped the token check. Now only the five upload endpoints defer it until after the file is read, and any other multipart post without a token is rejected.
+- **No internal error details**: Unexpected errors show a generic message instead of raw error text.
+- **Download and archive limits**: Images fetched from OpenAI are capped at 64 MB and 60 seconds. Restores refuse archives over 100,000 entries, over 64 GB, or larger than the free disk space.
+- **Backups no longer hold login sessions**: The database copy drops sessions and is securely wiped and compacted, so no trace of the API key survives. Restoring a backup logs you out.
+- **Path tricks refused**: Empty, `.` and `..` file names return "not found" instead of reaching the folder above uploads.
+- **Stricter input handling**: IDs must be plain whole numbers, and "false", "0", "off" and "no" now really mean off.
+- …and 2 smaller changes: IPv6 allow-list entries match however the address is written, and a stored API key with a damaged encryption tag is rejected.
 
 ## ⚠️ Breaking Changes
-- With `TRUST_PROXY=true`, exactly one proxy is trusted. If you run behind two or more proxies, set the hop count or the proxy addresses.
-- Secure cookies and HSTS are now turned on only by `NODE_ENV=production`; `TRUST_PROXY` no longer turns them on. If you relied on `TRUST_PROXY` for HTTPS cookies, set `NODE_ENV=production`.
-- `scripts/restore.js` now refuses to run while the app is running. Scripted (non-interactive) restores must pass `--yes`.
+- `TRUST_PROXY=true` now trusts exactly one proxy. Behind two or more proxies, set the hop count or the proxy addresses.
+- Secure cookies and HSTS are turned on only by `NODE_ENV=production`, no longer by `TRUST_PROXY`. Set `NODE_ENV=production` if you relied on `TRUST_PROXY` for HTTPS cookies.
+- The restore script refuses to run while the app is running, and non-interactive restores must pass `--yes`.
+- Scripts that call the API see different error codes: OpenAI failures return 502 or 503 instead of 400, and a failed prompt import returns 500.
 
 ## 🐛 Fixes
-- **Safer saving**: Saving never overwrites an existing file. If a save fails, the partial file is removed, the storage quota is freed, and the unsaved image stays available to try again.
-- **Correct image types**: JPEG and WebP images are saved and previewed with the right file type, not labeled as PNG.
-- **Empty Trash**: Only the images you saw listed are deleted. Anything trashed after the page loaded is kept.
-- **Model prices**: A price with only input or only output filled in is now refused. Before, it was saved as $0 and the model looked free.
-- **Crop**: Handles stop at the image edge, and aspect-locked resizing keeps the opposite corner in place.
-- **Edit**: A mask made only of eraser strokes, or one fully erased, no longer counts as a mask. Flattening no longer stretches an original with a different shape.
-- **Prompt sorting**: Ratings and pins now keep the list in the right order, and a double click on a star sends one request.
-- **No double saves**: Generate, Again and the image tiles are locked while a save is in progress.
-- **Batch keeps its prompt**: A batch is saved against the prompt chosen when it was generated, even if you change the menu afterwards.
-- **Backup names**: Backups made in the same second get a `-2`, `-3` suffix instead of overwriting each other.
-- **Copy link**: The button now says "Copied" or "Copy failed" instead of failing silently.
-- **Favourites paging**: Unstarring the last favourite on page 2 or later reloads that page instead of showing an empty one.
-- **Collections**: A slow reply no longer overwrites a newer change on the same card.
-- **Prompt pop-up**: A slow save updates the image it was made for, not whichever one is open now.
-- **Empty upload**: Pressing Upload with no file chosen now says "Choose at least one image to upload."
-- **Settings form**: A refused form keeps what you typed (except the API key), with a clear message for a half-filled price.
-- **Blank names**: An empty category or collection name now says "Give it a name." instead of "taken".
-- **Tiny costs**: Costs too small to show print as "<$0.001" instead of $0.00.
-- **Dashboard counts**: Image counts leave out trashed images.
-- **Trash dates**: Trashing an image that is already in the trash no longer resets its deleted date, and the heading says "1 image" for one.
-- **Right and middle clicks**: Crop and Edit now ignore them instead of moving the box or painting.
-- **Bulk add to collection**: Only saved, untrashed images are added.
-- **Unknown category**: A prompt saved with a category that no longer exists becomes uncategorised.
-- **Restore script**: Works on a fresh install with no database, refuses a backup with folders inside its uploads, and cleans up after a refusal.
-- **Backup errors**: A missing backup file is no longer reported as "not a zip".
-- **Compare slider**: Screen readers now hear "How much of the original to show".
+- **Safer saving**: Saving never overwrites an existing file. A failed save removes the partial file, frees the storage quota and keeps the image so you can try again.
+- **Correct image types**: JPEG and WebP results are saved and previewed with the right file type, not labelled PNG.
+- **Crop behaves**: Crop handles stop at the image edge, and ratio-locked resizing keeps the opposite corner fixed.
+- **Edit masks**: A mask drawn only with the eraser no longer counts as a selection. Flatten refuses a source with a different shape instead of stretching it.
+- **Prompt order holds**: Rating or pinning a prompt keeps the list in the right order, and a double click on a star sends one rating.
+- **Empty Trash is exact**: Only the images listed on the confirmation page are deleted.
+- **Accurate dashboard**: Counts leave out trashed images, and tiny costs show "<$0.001" instead of "$0.00".
+- …and 12 smaller fixes, including:
+  - half-filled prices refused instead of saved as $0;
+  - backups made in the same second no longer overwrite each other;
+  - restore working on a fresh install;
+  - storage totals no longer corrupted by overlapping scans.
 
 # Updates - November 6, 2026
 
 ## ✨ New Features
-- **Compare includes a second image from your model**: Compare runs every model once, plus a second image from the model you selected. The four tiles are labeled #1 and #2 for that model. It still counts as four generations.
+- **Compare with a second take**: Compare sends your prompt to all three models plus a second image from your selected model. The results show in a labelled 2×2 grid, and a failure names the exact image that failed.
 
 ## 🔧 Improvements
-- **Newer Sunburst and Flare models**: The image models are now 2, 2.6 Sunburst and 2.6 Flare. 2.6 Sunburst is the default for generating and editing.
-- **Tidier model picker**: The model buttons sit three across on Generate, Edit and Upload.
+- **New default model**: gpt-image-2.6-sunburst is now the default for both generating and editing.
+- **Model picker stays usable while comparing**: Before, it was locked.
+- **Tidier upload page**: The model buttons sit in three columns, and a model left alone on the last row spans the full width.
 
 ## ⚠️ Breaking Changes
-- gpt-image-1.5 is removed, and 2.5 Sunburst and 2.5 Flare are replaced by their 2.6 versions. On startup, saved settings and prompt defaults move to the matching current model automatically. Existing images keep the model that made them.
-- The 2.6 models start with no prices. Enter them in Settings, or their spend shows as uncosted.
+- gpt-image-1.5, gpt-image-2.5-sunburst and gpt-image-2.5-flare are removed. They are replaced by gpt-image-2.6-sunburst and gpt-image-2.6-flare.
+  - A saved default model and prompt defaults move to the new models automatically.
+  - An `OPENAI_MODEL` in `.env` that names a removed model falls back to the default, so update it.
+  - Already-saved images keep their original model label.
 
 # Updates - October 6, 2026
 
-## ✨ New Features
-- **Model buttons on Edit and Upload**: Pick the model with one tap on the Edit and Upload screens, the same as on Generate.
-
 ## 🔧 Improvements
-- **Out-of-credits message**: When your OpenAI account is out of credits, you are told to add funds. A separate message tells you when OpenAI is only limiting requests.
-- **One clear reason when Compare fails**: If every model fails for the same reason, that reason is shown, not a generic failure.
-- **Edit defaults to 2.5 Sunburst**: The Edit page now preselects gpt-image-2.5-sunburst. Before, it preselected the model that made the image. You can still pick another.
-- **Full-width model buttons**: Model and size controls on Upload and Edit are stacked full width, so the buttons are not squeezed.
+- **Model buttons on Edit and Upload**: Buttons replace the model dropdown, as on the Generate page.
+- **Out-of-credits message**: When your OpenAI account runs out of credits, you're told to add funds. When OpenAI is only limiting requests, you're told to wait and try again. A compare where every model fails for the same reason shows the message once.
+- **Fixed edit model**: The Edit page always starts on a set edit model, instead of the image's original model.
+- **Long status messages wrap** on the Generate and Edit pages.
 
 # Updates - September 2026
 
 ## ✨ New Features
-- **Edit an image's prompt**: In the Generations "Show Prompt" pop-up you can edit and save the prompt for that one image. The saved prompt it came from is not changed.
-- **Generation time**: Every generated or edited image records how long OpenAI took. It is shown on the image's card and on public share pages. Older images, uploads and crops show none.
-- **More models**: Added gpt-image-2.5 Sunburst and gpt-image-2.5 Flare alongside 1.5 and 2.
-- **Health check**: `GET /health` returns `{ok:true}` for uptime monitors. It needs no login and is not limited by the IP allow list.
+- **Edit an image's prompt**: Change the prompt saved with an image from its "Show Prompt" pop-up. The prompt in your library stays unchanged.
+- **Generation time**: Each generated or edited image records how long OpenAI took, shown on image cards and public share pages.
+- **New models**: gpt-image-2.5-sunburst and gpt-image-2.5-flare are available.
 
 ## 🔧 Improvements
-- **Model buttons**: The model drop-down on Generate and Settings is now a row of buttons.
-- **Compare every model**: Compare now sends the prompt to all four models, so it costs four images instead of two.
+- **Compare all models**: Compare now sends the prompt to all four models, which costs four images.
+- **Model buttons**: A row of buttons replaces the model dropdown on Generate and Settings.
+- **Health check**: A public `/health` address answers for uptime monitors.
 
 ## ⚠️ Breaking Changes
-- Generation times need a new database column. Before upgrading an existing library, run `node scripts/schema-gaps.js` and apply the `ALTER TABLE` it prints, or saving images will fail.
+- Existing databases need the new generation-time column. Run `node scripts/schema-gaps.js` and apply the SQL it prints.
 
-# Updates - August 29, 2026 (Initial beta)
+# Initial Release - August 29, 2026
 
 ## ✨ New Features
-- **Generate images from prompts**: Choose the size (or auto), the model (gpt-image-1.5 or 2) and how many images (1, 2 or 4). Preview images before saving, download them, and regenerate with the same settings. Prompts can include fill-in-the-blank variables.
-- **Compare**: Send one prompt to both models side by side, compare a batch of four, or check an edit against its original with a before/after slider.
-- **Edit and crop**: Inpaint with brush, box, oval and eraser tools, with zoom and touch support. Crop freely or to a fixed aspect ratio, at no API cost. Each edit and crop is saved as a new image.
-- **Uploads**: Drag and drop up to 10 PNG, JPEG or WebP images at once. They share a prompt, model and size.
-- **Prompt library**: Organize prompts into categories, with ratings, pins, search, notes, per-prompt default size and model, and import/export.
-- **Collections, favourites and sharing**: Group images into collections. Share single images, collections, favourites or a public gallery with preview cards and zip downloads. Each public feature has its own on/off switch.
-- **Dashboard, trash and backups**: See spend per model, storage use, top prompts and a 30-day chart. Deleted images go to a trash you can restore from. Create backups from a page, and back up or restore from the command line.
-- **White-label branding**: Set the app's name, icon and "Made with" footer credit.
-- **Storage quota**: Saving stops when images reach the limit, 500 MB by default.
+- **Generate images**:
+  - gpt-image-1.5 or gpt-image-2, in four sizes, one, two or four at a time.
+  - Preview before saving.
+  - Side-by-side compare of the two models.
+  - Prompt templates with fill-in fields.
+- **Edit and crop**: Paint a mask to edit part of an image, crop with free or fixed ratios, and compare an edit with its original on a slider.
+- **Prompt library**: Ratings, pins, categories, per-prompt default size and model, notes, and JSON import and export.
+- **Gallery**:
+  - Grid or list view with search, favourites and collections.
+  - Manual uploads.
+  - Bulk zip download.
+  - A Trash with restore.
+- **Sharing**: Public links for single images (with optional readable URLs), collections, favourites and a public gallery. Each area has its own on/off switch.
+- **Backups**: One-click backup and restore of the database, images and prompts, in the app or from the command line.
+- **Usage and costs**: A dashboard with spend per model, a 30-day chart and storage use against a 500 MB quota. Prices are editable per model.
+- …and settings and branding: your own name and icon, plus an optional "Made with" footer.
 
 ## 🔒 Security
-- **Single admin login**: Credentials come from the environment and are compared in constant time. Sessions last 7 days, are regenerated at login, and use HTTP-only cookies.
-- **IP allow list**: Only localhost and the addresses in `ALLOWED_IPS` can reach the app. Public pages are open only when their sharing switch is on.
-- **CSRF protection**: Each session has its own token, and every form post and API change must send it.
-- **Encrypted API key**: The OpenAI key stored in Settings is encrypted with AES-256-GCM using `SETTINGS_ENC_KEY`.
-- **Strict browser headers**: A tight Content-Security-Policy, no framing, no MIME sniffing, and HSTS in production.
-- **Rate limits** on login, generation, saving and sharing. Uploaded files are checked by their contents, not their names.
-- **Safe production startup**: The app will not start in production without a real session secret, an admin password and a valid encryption key.
+- **IP allow list**: Only localhost and the addresses in `ALLOWED_IPS` can reach the app. It was renamed to `ADMIN_ALLOWED_IPS` on December 2, 2026. Public pages open only when their switch is on.
+- **Login and sessions**: Single admin login with a constant-time password check, server-side sessions and a new session ID at sign-in.
+- **CSRF tokens** on every form and background request.
+- **Strict security headers**: A self-only Content Security Policy, no framing, and HSTS in production.
+- **Rate limits** on login, generation, saving, share pages and zip downloads.
+- **Encrypted API key**: The stored OpenAI key is encrypted with AES-256-GCM when `SETTINGS_ENC_KEY` is set. In production the app refuses to start without its secrets.
+- **Public pages kept out of search** with `noindex, nofollow`.
