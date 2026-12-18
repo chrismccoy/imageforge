@@ -19,8 +19,8 @@ function wantsJson(req) {
   }
   return Boolean(
     req &&
-    typeof req.accepts === "function" &&
-    req.accepts(["html", "json"]) === "json"
+      typeof req.accepts === "function" &&
+      req.accepts(["html", "json"]) === "json"
   );
 }
 

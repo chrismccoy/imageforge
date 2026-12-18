@@ -129,7 +129,9 @@ function matchesAny(entries, ip) {
 }
 
 function normalizeIp(value) {
-  const text = String(value ?? "").trim().toLowerCase();
+  const text = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return text.startsWith("::ffff:") ? text.slice(7) : text;
 }
 
@@ -138,7 +140,9 @@ function parseAllowedIps(raw) {
 
   return raw
     .split(",")
-    .map((entry) => (entry.includes("/") ? entry.trim().toLowerCase() : normalizeIp(entry)))
+    .map((entry) =>
+      entry.includes("/") ? entry.trim().toLowerCase() : normalizeIp(entry)
+    )
     .filter(Boolean)
     .map((entry) => {
       let parsed;
@@ -166,7 +170,8 @@ function textOf(bytes) {
   if (bytes.length === 4) return bytes.join(".");
 
   const groups = [];
-  for (let i = 0; i < 16; i += 2) groups.push(((bytes[i] << 8) | bytes[i + 1]).toString(16));
+  for (let i = 0; i < 16; i += 2)
+    groups.push(((bytes[i] << 8) | bytes[i + 1]).toString(16));
 
   let bestAt = -1;
   let bestLength = 0;
@@ -187,4 +192,11 @@ function textOf(bytes) {
   return `${groups.slice(0, bestAt).join(":")}::${groups.slice(bestAt + bestLength).join(":")}`;
 }
 
-module.exports = { toBytes, parseEntry, inRange, matchesAny, normalizeIp, parseAllowedIps };
+module.exports = {
+  toBytes,
+  parseEntry,
+  inRange,
+  matchesAny,
+  normalizeIp,
+  parseAllowedIps,
+};

@@ -80,9 +80,9 @@ function wellFormed(manifest) {
   const counts = manifest && manifest.counts;
   return Boolean(
     counts &&
-    typeof counts === "object" &&
-    Number.isInteger(counts.prompts) &&
-    Number.isInteger(counts.generations)
+      typeof counts === "object" &&
+      Number.isInteger(counts.prompts) &&
+      Number.isInteger(counts.generations)
   );
 }
 

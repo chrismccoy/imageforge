@@ -28,9 +28,19 @@ function run(ipAllow, ip) {
       return this;
     },
   };
-  ipAllow({ ip, originalUrl: "/api/x", headers: { accept: "application/json" }, accepts: () => "json", xhr: true }, res, () => {
-    passed = true;
-  });
+  ipAllow(
+    {
+      ip,
+      originalUrl: "/api/x",
+      headers: { accept: "application/json" },
+      accepts: () => "json",
+      xhr: true,
+    },
+    res,
+    () => {
+      passed = true;
+    }
+  );
   return { passed, status, headers };
 }
 
@@ -51,7 +61,9 @@ test("an empty list lets in localhost only", () => {
 });
 
 test("CIDR ranges match IPv4 and IPv6 addresses inside them", () => {
-  const ipAllow = createIpAllow({ allowedIps: ["198.51.100.0/24", "2001:DB8::/32"] });
+  const ipAllow = createIpAllow({
+    allowedIps: ["198.51.100.0/24", "2001:DB8::/32"],
+  });
   assert.equal(run(ipAllow, "198.51.100.200").passed, true);
   assert.equal(run(ipAllow, "::ffff:198.51.100.7").passed, true);
   assert.equal(run(ipAllow, "198.51.101.1").passed, false);
@@ -75,12 +87,18 @@ test("ADMIN_ALLOWED_IPS without TRUST_PROXY stops the app at startup", () => {
 });
 
 test("a bad ADMIN_ALLOWED_IPS entry stops the app at startup", () => {
-  const result = loadConfig({ ADMIN_ALLOWED_IPS: "not-an-ip", TRUST_PROXY: "true" });
+  const result = loadConfig({
+    ADMIN_ALLOWED_IPS: "not-an-ip",
+    TRUST_PROXY: "true",
+  });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /ADMIN_ALLOWED_IPS: "not-an-ip" is not an address/);
 });
 
 test("ADMIN_ALLOWED_IPS with TRUST_PROXY loads", () => {
-  const result = loadConfig({ ADMIN_ALLOWED_IPS: "203.0.113.4, 10.0.0.0/8, ::1", TRUST_PROXY: "true" });
+  const result = loadConfig({
+    ADMIN_ALLOWED_IPS: "203.0.113.4, 10.0.0.0/8, ::1",
+    TRUST_PROXY: "true",
+  });
   assert.equal(result.status, 0, result.stderr);
 });
